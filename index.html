@@ -67,7 +67,6 @@
     }
     .refresh-btn:active { transform: scale(0.95); }
 
-    /* Тема дня */
     .hero-theme {
       position: relative;
       overflow: hidden;
@@ -114,7 +113,6 @@
       margin: 0;
     }
 
-    /* Две отдельные плашки: Футбол и UFC */
     .sport-tiles {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -185,7 +183,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Фильтры дат / турниров */
     .filter-row {
       display: flex;
       gap: 8px;
@@ -214,10 +211,7 @@
       font-weight: 700;
     }
 
-    /* Карточка турнира (Футбол) */
-    .league-block {
-      margin-bottom: 16px;
-    }
+    .league-block { margin-bottom: 16px; }
 
     .league-header {
       display: flex;
@@ -349,7 +343,6 @@
       cursor: pointer;
     }
 
-    /* UFC Карточки */
     .ufc-event-banner {
       background: linear-gradient(135deg, rgba(220, 38, 38, 0.25), rgba(17, 24, 39, 0.85));
       border: 1px solid rgba(239, 68, 68, 0.4);
@@ -469,7 +462,6 @@
       color: #ef4444;
     }
 
-    /* Модалка "Где смотреть" */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -575,14 +567,12 @@
     <button class="refresh-btn" onclick="loadAllData(true)">🔄 Обновить</button>
   </div>
 
-  <!-- Динамический баннер темы дня -->
   <div class="hero-theme" id="heroTheme">
     <div class="hero-kicker" id="heroKicker">СПОРТИВНЫЙ ПУЛЬС</div>
     <h1 class="hero-title" id="heroTitle">Загружаем главные события...</h1>
     <p class="hero-sub" id="heroSub">Футбол по турнирам и полный кард UFC</p>
   </div>
 
-  <!-- Две отдельные плашки -->
   <div class="sport-tiles">
     <button class="sport-tile active-football" id="tileFootball" onclick="switchTab('football')">
       <div class="tile-top">
@@ -603,24 +593,22 @@
     </button>
   </div>
 
-  <!-- Фильтры (показываются для Футбола) -->
   <div class="filter-row" id="dateFilters">
     <button class="chip active" onclick="setDateFilter('today', this)">Сегодня</button>
     <button class="chip" onclick="setDateFilter('tomorrow', this)">Завтра</button>
     <button class="chip" onclick="setDateFilter('week', this)">Ближайшие 7 дней</button>
+    <button class="chip" onclick="setDateFilter('month', this)">Весь месяц</button>
     <button class="chip" onclick="setDateFilter('live', this)">🔴 Live</button>
   </div>
 
   <div class="filter-row" id="leagueFilters" style="display:none;"></div>
 
-  <!-- Основной контент -->
   <div id="contentArea">
     <div class="skeleton"></div>
     <div class="skeleton"></div>
     <div class="skeleton"></div>
   </div>
 
-  <!-- Модальное окно "Где смотреть" -->
   <div class="modal-backdrop" id="watchModal" onclick="closeWatchModal(event)">
     <div class="modal-sheet" onclick="event.stopPropagation()">
       <h3 class="modal-title" id="modalMatchTitle">Где смотреть трансляцию</h3>
@@ -639,7 +627,7 @@
   }
 
   // ==========================================
-  // НАСТРОЙКА ИСТОЧНИКОВ ПРОСМОТРА (МОЖНО МЕНЯТЬ)
+  // НАСТРОЙКА ИСТОЧНИКОВ ПРОСМОТРА
   // ==========================================
   const WATCH_SOURCES = {
     football: [
@@ -655,7 +643,6 @@
     ]
   };
 
-  // Конфиг футбольных турниров и их тематических цветов
   const LEAGUES = [
     { slug: 'uefa.champions', name: 'Лига чемпионов УЕФА', icon: '🏆', color: '#38bdf8', bg1: '#06122e', bg2: '#0b2254', glow: 'rgba(56, 189, 248, 0.35)' },
     { slug: 'fifa.world',     name: 'Чемпионат мира FIFA', icon: '🌍', color: '#fbbf24', bg1: '#141e12', bg2: '#1f2e18', glow: 'rgba(251, 191, 36, 0.32)' },
@@ -675,17 +662,15 @@
     tab: 'football',
     dateFilter: 'today',
     leagueFilter: 'all',
-    footballData: {}, // slug -> events[]
+    footballData: {},
     ufcEvents: [],
     loading: true
   };
 
-  // Определяем стартовую вкладку из URL (?tab=ufc или ?tab=football)
   const params = new URLSearchParams(window.location.search);
   const startParam = params.get('tab') || tg?.initDataUnsafe?.start_param;
   if (startParam === 'ufc') state.tab = 'ufc';
 
-  // Часы Бишкека
   function updateClock() {
     const now = new Date();
     document.getElementById('clock').textContent = new Intl.DateTimeFormat('ru-RU', {
@@ -695,7 +680,6 @@
   updateClock();
   setInterval(updateClock, 15000);
 
-  // Безопасный YYYY-MM-DD в поясе Бишкека
   function getBishkekDayKey(dateInput) {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'
@@ -733,508 +717,7 @@
     return `через ${mins} мин`;
   }
 
-  function getEspnDateRangeParam() {
-    // Берём окно от вчера до +7 дней по UTC, затем точно фильтруем по дате Бишкека
-    const fmt = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
-    const start = new Date(Date.now() - 86400000);
-    const end = new Date(Date.now() + 7 * 86400000);
-    return `${fmt(start)}-${fmt(end)}`;
-  }
-
-  async function fetchJson(url) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  }
-
-  async function loadAllData(force = false) {
-    state.loading = true;
-    renderLoading();
-
-    const dateRange = getEspnDateRangeParam();
-
-    // Параллельно запрашиваем футбол и UFC
-    const footballPromises = LEAGUES.map(async (lg) => {
-      try {
-        const cacheKey = `fb_${lg.slug}`;
-        if (!force) {
-          const cached = sessionStorage.getItem(cacheKey);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Date.now() - parsed.ts < 120000) return { slug: lg.slug, events: parsed.events };
-          }
-        }
-        const data = await fetchJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dateRange}`);
-        const events = data.events || [];
-        sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), events }));
-        return { slug: lg.slug, events };
-      } catch (e) {
-        return { slug: lg.slug, events: [] };
-      }
-    });
-
-    const ufcPromise = (async () => {
-      try {
-        const cacheKey = 'ufc_data';
-        if (!force) {
-          const cached = sessionStorage.getItem(cacheKey);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Date.now() - parsed.ts < 120000) return parsed.events;
-          }
-        }
-        const data = await fetchJson('https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard');
-        let events = data.events || [];
-
-        // Если текущий турнир уже завершился, пробуем вытянуть ближайший будущий из календаря UFC
-        const hasUpcomingOrLive = events.some(ev => ev.status?.type?.state !== 'post');
-        if (!hasUpcomingOrLive && data.leagues?.[0]?.calendar) {
-          const todayIso = new Date().toISOString().slice(0, 10);
-          const nextCalDate = data.leagues[0].calendar.find(c => {
-            const dStr = (typeof c === 'string' ? c : c.startDate || '').slice(0, 10);
-            return dStr >= todayIso;
-          });
-          if (nextCalDate) {
-            const rawDate = (typeof nextCalDate === 'string' ? nextCalDate : nextCalDate.startDate).slice(0, 10).replace(/-/g, '');
-            const nextData = await fetchJson(`https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=${rawDate}`);
-            if (nextData.events?.length) {
-              events = nextData.events;
-            }
-          }
-        }
-
-        sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), events }));
-        return events;
-      } catch (e) {
-        return [];
-      }
-    })();
-
-    const [fbResults, ufcEvents] = await Promise.all([
-      Promise.all(footballPromises),
-      ufcPromise
-    ]);
-
-    state.footballData = {};
-    fbResults.forEach(r => { state.footballData[r.slug] = r.events; });
-    state.ufcEvents = ufcEvents;
-    state.loading = false;
-
-    // Если сегодня пусто, а завтра есть матчи — умный автопереход на "Ближайшие"
-    const todayKey = getOffsetDayKey(0);
-    const todayFootballCount = countFootballByDay(todayKey);
-    if (todayFootballCount === 0 && state.dateFilter === 'today') {
-      state.dateFilter = 'week';
-      updateDateFilterUI();
-    }
-
-    updateBadges();
-    applyDynamicTheme();
-    renderContent();
-  }
-
-  function countFootballByDay(dayKey) {
-    let count = 0;
-    for (const lg of LEAGUES) {
-      const evs = state.footballData[lg.slug] || [];
-      count += evs.filter(e => getBishkekDayKey(e.date) === dayKey).length;
-    }
-    return count;
-  }
-
-  function updateBadges() {
-    const todayKey = getOffsetDayKey(0);
-    let todayCount = 0;
-    let liveCount = 0;
-    let totalWeekCount = 0;
-
-    for (const lg of LEAGUES) {
-      const evs = state.footballData[lg.slug] || [];
-      totalWeekCount += evs.length;
-      evs.forEach(e => {
-        if (getBishkekDayKey(e.date) === todayKey) todayCount++;
-        if (e.status?.type?.state === 'in') liveCount++;
-      });
-    }
-
-    const fbBadge = document.getElementById('footballBadge');
-    if (liveCount > 0) {
-      fbBadge.textContent = `🔴 ${liveCount} LIVE`;
-      fbBadge.classList.add('live');
-    } else {
-      fbBadge.textContent = todayCount > 0 ? `${todayCount} сегодня` : `${totalWeekCount} на нед.`;
-      fbBadge.classList.remove('live');
-    }
-
-    const fbMeta = document.getElementById('footballMeta');
-    fbMeta.textContent = todayCount > 0 ? `Матчи сегодня по Бишкеку` : `Ближайшие туры лиг`;
-
-    const ufcBadge = document.getElementById('ufcBadge');
-    const ufcMeta = document.getElementById('ufcMeta');
-    const mainUfc = state.ufcEvents[0];
-    if (mainUfc) {
-      const fightsCount = mainUfc.competitions?.length || 0;
-      if (mainUfc.status?.type?.state === 'in') {
-        ufcBadge.textContent = '🔴 LIVE';
-        ufcBadge.classList.add('live');
-      } else {
-        ufcBadge.textContent = `${fightsCount} боёв`;
-        ufcBadge.classList.remove('live');
-      }
-      ufcMeta.textContent = mainUfc.shortName || mainUfc.name || 'Турнир UFC';
-    } else {
-      ufcBadge.textContent = '—';
-      ufcMeta.textContent = 'Нет данных о карде';
-    }
-  }
-
-  function applyDynamicTheme() {
-    const todayKey = getOffsetDayKey(0);
-    const root = document.documentElement;
-    const kicker = document.getElementById('heroKicker');
-    const title = document.getElementById('heroTitle');
-    const sub = document.getElementById('heroSub');
-
-    // Если выбрана вкладка UFC и есть турнир — ставим боевую тему UFC
-    if (state.tab === 'ufc' && state.ufcEvents[0]) {
-      const ev = state.ufcEvents[0];
-      root.style.setProperty('--accent', UFC_THEME.color);
-      root.style.setProperty('--bg-1', UFC_THEME.bg1);
-      root.style.setProperty('--bg-2', UFC_THEME.bg2);
-      root.style.setProperty('--accent-glow', UFC_THEME.glow);
-      kicker.textContent = ev.status?.type?.state === 'in' ? '🔴 СЕЙЧАС В ОКТАГОНЕ' : '🥊 ТЕМА UFC';
-      title.textContent = ev.name || 'Ближайший турнир UFC';
-      sub.textContent = `Старт по Бишкеку: ${formatBishkekDateTime(ev.date)} ${getCountdown(ev.date) ? '• ' + getCountdown(ev.date) : ''}`;
-      return;
-    }
-
-    // Для футбола ищем самый топовый турнир, проходящий сегодня (или в ближайшие дни)
-    let chosenLeague = null;
-    for (const lg of LEAGUES) {
-      const evs = state.footballData[lg.slug] || [];
-      if (evs.some(e => getBishkekDayKey(e.date) === todayKey)) {
-        chosenLeague = lg;
-        break;
-      }
-    }
-    if (!chosenLeague) {
-      chosenLeague = LEAGUES.find(lg => (state.footballData[lg.slug] || []).length > 0) || LEAGUES[0];
-    }
-
-    root.style.setProperty('--accent', chosenLeague.color);
-    root.style.setProperty('--bg-1', chosenLeague.bg1);
-    root.style.setProperty('--bg-2', chosenLeague.bg2);
-    root.style.setProperty('--accent-glow', chosenLeague.glow);
-
-    const todayCnt = countFootballByDay(todayKey);
-    if (todayCnt > 0) {
-      kicker.textContent = `${chosenLeague.icon} ГЛАВНАЯ ТЕМА ДНЯ`;
-      title.textContent = `${chosenLeague.name} и топ-матчи сегодня`;
-      sub.textContent = `Всего игр сегодня: ${todayCnt} • Время указано по Бишкеку`;
-    } else {
-      kicker.textContent = `${chosenLeague.icon} ПРЕДСТОЯЩИЕ СОБЫТИЯ`;
-      title.textContent = `Ближайший тур: ${chosenLeague.name}`;
-      sub.textContent = `Сегодня пауза в топ-лигах — показаны ближайшие матчи`;
-    }
-  }
-
-  function switchTab(tab) {
-    state.tab = tab;
-    document.getElementById('tileFootball').className = 'sport-tile' + (tab === 'football' ? ' active-football' : '');
-    document.getElementById('tileUfc').className = 'sport-tile' + (tab === 'ufc' ? ' active-ufc' : '');
-    document.getElementById('dateFilters').style.display = tab === 'football' ? 'flex' : 'none';
-    applyDynamicTheme();
-    renderContent();
-  }
-
-  function updateDateFilterUI() {
-    const btns = document.querySelectorAll('#dateFilters .chip');
-    const order = ['today', 'tomorrow', 'week', 'live'];
-    btns.forEach((b, idx) => {
-      b.classList.toggle('active', order[idx] === state.dateFilter);
-    });
-  }
-
-  function setDateFilter(filter, btn) {
-    state.dateFilter = filter;
-    document.querySelectorAll('#dateFilters .chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    renderContent();
-  }
-
-  function setLeagueFilter(slug) {
-    state.leagueFilter = slug;
-    renderContent();
-  }
-
-  function renderLoading() {
-    document.getElementById('contentArea').innerHTML = `
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-    `;
-  }
-
-  function renderContent() {
-    if (state.loading) return;
-    if (state.tab === 'football') {
-      renderFootball();
-    } else {
-      document.getElementById('leagueFilters').style.display = 'none';
-      renderUfc();
-    }
-  }
-
-  function renderFootball() {
-    const todayKey = getOffsetDayKey(0);
-    const tomorrowKey = getOffsetDayKey(1);
-
-    const groups = [];
-    for (const lg of LEAGUES) {
-      let evs = (state.footballData[lg.slug] || []).filter(ev => {
-        const dKey = getBishkekDayKey(ev.date);
-        if (state.dateFilter === 'today') return dKey === todayKey;
-        if (state.dateFilter === 'tomorrow') return dKey === tomorrowKey;
-        if (state.dateFilter === 'live') return ev.status?.type?.state === 'in';
-        return dKey >= todayKey;
-      });
-      evs.sort((a, b) => new Date(a.date) - new Date(b.date));
-      if (evs.length > 0) groups.push({ league: lg, events: evs });
-    }
-
-    // Чипы турниров
-    const lfEl = document.getElementById('leagueFilters');
-    if (groups.length > 1) {
-      lfEl.style.display = 'flex';
-      lfEl.innerHTML = `<button class="chip ${state.leagueFilter === 'all' ? 'active' : ''}" onclick="setLeagueFilter('all')">Все турниры</button>` +
-        groups.map(g => `<button class="chip ${state.leagueFilter === g.league.slug ? 'active' : ''}" onclick="setLeagueFilter('${g.league.slug}')">${g.league.icon} ${g.league.name.split(' ')[0]}</button>`).join('');
-    } else {
-      lfEl.style.display = 'none';
-      state.leagueFilter = 'all';
-    }
-
-    const filteredGroups = state.leagueFilter === 'all'
-      ? groups
-      : groups.filter(g => g.league.slug === state.leagueFilter);
-
-    if (filteredGroups.length === 0) {
-      document.getElementById('contentArea').innerHTML = `
-        <div class="empty-box">
-          ⚽ В выбранном фильтре матчей пока нет.<br><br>
-          Попробуй переключить на <b>«Завтра»</b> или <b>«Ближайшие 7 дней»</b>.
-        </div>`;
-      return;
-    }
-
-    let html = '';
-    for (const g of filteredGroups) {
-      html += `
-        <div class="league-block">
-          <div class="league-header" style="--league-color: ${g.league.color}">
-            <div class="league-title">${g.league.icon} ${g.league.name}</div>
-            <div class="league-count">${g.events.length} матчей</div>
-          </div>`;
-
-      for (const ev of g.events) {
-        const comp = ev.competitions?.[0] || {};
-        const competitors = comp.competitors || [];
-        const home = competitors.find(c => c.homeAway === 'home') || competitors[0] || {};
-        const away = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
-
-        const st = ev.status?.type?.state || 'pre';
-        const isLive = st === 'in';
-        const isPost = st === 'post';
-
-        const bTime = formatBishkekTime(ev.date);
-        const bDate = formatBishkekDateTime(ev.date);
-        const cd = !isLive && !isPost ? getCountdown(ev.date) : '';
-
-        let statusHtml = `<span class="status-pill">${state.dateFilter === 'week' ? bDate : bTime}</span>`;
-        if (isLive) {
-          statusHtml = `<span class="status-pill live">🔴 LIVE ${ev.status?.displayClock || ''}</span>`;
-        } else if (isPost) {
-          statusHtml = `<span class="status-pill">Завершён • ${bTime}</span>`;
-        }
-
-        const scoreText = (isLive || isPost)
-          ? `${home.score ?? 0} : ${away.score ?? 0}`
-          : bTime;
-
-        const homeName = home.team?.shortDisplayName || home.team?.displayName || 'Команда 1';
-        const awayName = away.team?.shortDisplayName || away.team?.displayName || 'Команда 2';
-        const homeLogo = home.team?.logo || '';
-        const awayLogo = away.team?.logo || '';
-        const venue = comp.venue?.fullName || g.league.name;
-        const broadcasts = (comp.broadcasts || []).flatMap(b => b.names || []).join(', ');
-
-        const safeTitle = `${homeName} — ${awayName}`.replace(/'/g, "\\'");
-        const safeSub = `${g.league.name} • ${bDate} (Бишкек)`.replace(/'/g, "\\'");
-        const safeBc = broadcasts.replace(/'/g, "\\'");
-
-        html += `
-          <div class="match-card">
-            <div class="match-top">
-              <span>${cd ? '⏳ ' + cd : bDate}</span>
-              ${statusHtml}
-            </div>
-            <div class="teams-grid">
-              <div class="team">
-                ${homeLogo ? `<img src="${homeLogo}" alt="" onerror="this.style.display='none'">` : ''}
-                <div class="team-name">${homeName}</div>
-              </div>
-              <div class="score-box">${scoreText}</div>
-              <div class="team away">
-                ${awayLogo ? `<img src="${awayLogo}" alt="" onerror="this.style.display='none'">` : ''}
-                <div class="team-name">${awayName}</div>
-              </div>
-            </div>
-            <div class="match-footer">
-              <div class="venue-text">📍 ${venue}</div>
-              <button class="watch-btn" onclick="openWatchModal('football', '${safeTitle}', '${safeSub}', '${safeBc}')">📺 Где смотреть</button>
-            </div>
-          </div>`;
-      }
-      html += `</div>`;
-    }
-
-    document.getElementById('contentArea').innerHTML = html;
-  }
-
-  function renderUfc() {
-    if (!state.ufcEvents.length) {
-      document.getElementById('contentArea').innerHTML = `
-        <div class="empty-box">
-          🥊 Информация о ближайшем турнире UFC временно недоступна.<br>Попробуй обновить чуть позже.
-        </div>`;
-      return;
-    }
-
-    let html = '';
-    state.ufcEvents.forEach((ev, evIndex) => {
-      const comps = [...(ev.competitions || [])];
-      // Ставим главный бой наверх, если массив отсортирован от прелимов к мейн-ивенту
-      if (comps.length > 1) {
-        const firstDate = new Date(comps[0].date || ev.date).getTime();
-        const lastDate = new Date(comps[comps.length - 1].date || ev.date).getTime();
-        if (firstDate < lastDate) comps.reverse();
-      }
-
-      const firstComp = comps[0] || {};
-      const venueParts = [firstComp.venue?.fullName, firstComp.venue?.address?.city, firstComp.venue?.address?.country].filter(Boolean);
-      const venueStr = venueParts.join(' • ') || 'Арена уточняется';
-      const bDate = formatBishkekDateTime(ev.date);
-      const cd = ev.status?.type?.state === 'pre' ? getCountdown(ev.date) : '';
-      const broadcasts = (firstComp.broadcasts || []).flatMap(b => b.names || []).join(', ');
-      const safeTitle = (ev.name || 'Турнир UFC').replace(/'/g, "\\'");
-      const safeSub = `Бишкек: ${bDate}`.replace(/'/g, "\\'");
-      const safeBc = broadcasts.replace(/'/g, "\\'");
-
-      html += `
-        <div class="ufc-event-banner">
-          <h2 class="ufc-event-name">🥊 ${ev.name || 'UFC Event'}</h2>
-          <div class="ufc-event-info">
-            🕒 <b>Бишкек:</b> ${bDate} ${cd ? `(${cd})` : ''}<br>
-            📍 ${venueStr}<br>
-            📋 Боёв в карде: <b>${comps.length}</b>
-          </div>
-          <div style="margin-top:10px;">
-            <button class="watch-btn" onclick="openWatchModal('ufc', '${safeTitle}', '${safeSub}', '${safeBc}')">📺 Где смотреть UFC бесплатно</button>
-          </div>
-        </div>`;
-
-      comps.forEach((fight, idx) => {
-        if (idx === 0) html += `<div class="card-section-title">🔥 Главный кард</div>`;
-        if (idx === 5) html += `<div class="card-section-title">⚡ Прелимы</div>`;
-
-        const f1 = fight.competitors?.[0] || {};
-        const f2 = fight.competitors?.[1] || {};
-        const a1 = f1.athlete || {};
-        const a2 = f2.athlete || {};
-
-        const fSt = fight.status?.type?.state || 'pre';
-        const isLive = fSt === 'in';
-        const isPost = fSt === 'post';
-
-        let fightStatus = formatBishkekTime(fight.date || ev.date) + ' (Бишкек)';
-        if (isLive) fightStatus = `🔴 LIVE • Раунд ${fight.status?.period || 1}`;
-        if (isPost) fightStatus = fight.status?.type?.shortDetail || 'Бой завершён';
-
-        const tag = idx === 0 ? '👑 ГЛАВНЫЙ БОЙ' : (idx === 1 ? '⭐ СО-ГЛАВНЫЙ БОЙ' : `Бой #${comps.length - idx}`);
-        const weight = fight.type?.abbreviation || fight.type?.text || 'MMA';
-        const rounds = fight.format?.regulation?.periods ? `• ${fight.format.regulation.periods} р.` : '';
-
-        const fallbackImg = 'https://a.espncdn.com/combiner/i?img=/i/headshots/nophoto.png&w=100&h=100';
-
-        html += `
-          <div class="fight-card ${idx === 0 ? 'main-event' : ''}">
-            <div class="fight-head">
-              <span class="fight-tag">${tag} • ${weight} ${rounds}</span>
-              <span class="${isLive ? 'status-pill live' : ''}">${fightStatus}</span>
-            </div>
-            <div class="fighters-row">
-              <div class="fighter ${f1.winner ? 'winner' : ''}">
-                <img class="fighter-avatar" src="${a1.headshot?.href || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="">
-                <div style="min-width:0;">
-                  <div class="fighter-name">
-                    ${a1.flag?.href ? `<img class="fighter-flag" src="${a1.flag.href}">` : ''}
-                    <span>${a1.displayName || 'Боец 1'}</span>
-                  </div>
-                  <div class="fighter-rec">${f1.records?.[0]?.summary || '—'} ${f1.winner ? '🏆' : ''}</div>
-                </div>
-              </div>
-
-              <div class="vs-badge">VS</div>
-
-              <div class="fighter right ${f2.winner ? 'winner' : ''}">
-                <img class="fighter-avatar" src="${a2.headshot?.href || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="">
-                <div style="min-width:0;">
-                  <div class="fighter-name">
-                    <span>${a2.displayName || 'Боец 2'}</span>
-                    ${a2.flag?.href ? `<img class="fighter-flag" src="${a2.flag.href}">` : ''}
-                  </div>
-                  <div class="fighter-rec">${f2.winner ? '🏆 ' : ''}${f2.records?.[0]?.summary || '—'}</div>
-                </div>
-              </div>
-            </div>
-          </div>`;
-      });
-    });
-
-    document.getElementById('contentArea').innerHTML = html;
-  }
-
-  function openWatchModal(sport, title, sub, apiBroadcasts) {
-    document.getElementById('modalMatchTitle').textContent = title;
-    document.getElementById('modalMatchInfo').textContent = sub + (apiBroadcasts ? ` • ТВ (мир): ${apiBroadcasts}` : '');
-
-    const list = WATCH_SOURCES[sport] || [];
-    const searchQuery = encodeURIComponent(`${title} смотреть онлайн прямой эфир`);
-    let linksHtml = list.map(item => `
-      <a class="watch-link" href="${item.url}" target="_blank" rel="noopener">
-        <span>${item.name}</span>
-        <span class="watch-tag ${item.free ? '' : 'paid'}">${item.tag}</span>
-      </a>
-    `).join('');
-
-    linksHtml += `
-      <a class="watch-link" href="https://www.google.com/search?q=${searchQuery}" target="_blank" rel="noopener">
-        <span>🔍 Найти трансляцию в Google</span>
-        <span class="watch-tag">Поиск</span>
-      </a>`;
-
-    document.getElementById('modalLinks').innerHTML = linksHtml;
-    document.getElementById('watchModal').classList.add('open');
-  }
-
-  function closeWatchModal(e) {
-    if (!e || e.target.id === 'watchModal') {
-      document.getElementById('watchModal').classList.remove('open');
-    }
-  }
-
-  // Запуск
-  switchTab(state.tab);
-  loadAllData(false);
-</script>
-</body>
-</html>
+  function getNeededMonths() {
+    const fmtMonth = (d) => {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: TZ, year: 'numeri
