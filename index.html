@@ -2,722 +2,426 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <title>Спорт Бишкек — Футбол и UFC</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg-1: #090d16;
-      --bg-2: #111827;
-      --card: rgba(255, 255, 255, 0.06);
-      --card-border: rgba(255, 255, 255, 0.11);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
-      --live: #ef4444;
-      --radius: 16px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      padding: 0 14px 36px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text);
-      background: radial-gradient(circle at top right, var(--accent-glow), transparent 45%),
-                  linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
-      background-attachment: fixed;
-      min-height: 100vh;
-      transition: background 0.45s ease;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 2px 10px;
-    }
-
-    .tz-badge {
-      font-size: 12px;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--card-border);
-      padding: 5px 10px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .refresh-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .refresh-btn:active { transform: scale(0.95); }
-
-    .hero-theme {
-      position: relative;
-      overflow: hidden;
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(10px);
-    }
-
-    .hero-theme::after {
-      content: "";
-      position: absolute;
-      right: -30px;
-      top: -30px;
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      background: var(--accent-glow);
-      filter: blur(22px);
-      pointer-events: none;
-    }
-
-    .hero-kicker {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    .hero-title {
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.25;
-      margin: 0 0 4px;
-    }
-
-    .hero-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .sport-tiles {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .sport-tile {
-      position: relative;
-      border-radius: var(--radius);
-      padding: 14px 12px;
-      background: var(--card);
-      border: 1.5px solid var(--card-border);
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.25s ease, background 0.25s ease;
-      text-align: left;
-      color: var(--text);
-    }
-
-    .sport-tile:active { transform: scale(0.97); }
-
-    .sport-tile.active-football {
-      border-color: #38bdf8;
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.20), rgba(15, 23, 42, 0.7));
-      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.18);
-    }
-
-    .sport-tile.active-ufc {
-      border-color: #ef4444;
-      background: linear-gradient(145deg, rgba(239, 68, 68, 0.22), rgba(24, 6, 10, 0.8));
-      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.2);
-    }
-
-    .tile-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .tile-icon { font-size: 24px; }
-
-    .tile-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-    }
-
-    .tile-badge.live {
-      background: var(--live);
-      animation: pulse 1.6s infinite;
-    }
-
-    .tile-name {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 2px;
-    }
-
-    .tile-meta {
-      font-size: 11.5px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .filter-row::-webkit-scrollbar { display: none; }
-
-    .chip {
-      flex: 0 0 auto;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      border: 1px solid var(--card-border);
-      background: rgba(255,255,255,0.05);
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--accent);
-      color: #06101f;
-      border-color: transparent;
-      font-weight: 700;
-    }
-
-    .league-block { margin-bottom: 16px; }
-
-    .league-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.06);
-      border-left: 4px solid var(--league-color, var(--accent));
-      margin-bottom: 8px;
-    }
-
-    .league-title {
-      font-size: 14px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .league-count {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .match-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 8px;
-    }
-
-    .match-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .status-pill {
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-    }
-
-    .status-pill.live {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.5);
-    }
-
-    .teams-grid {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .team {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .team.away { flex-direction: row-reverse; text-align: right; }
-
-    .team img {
-      width: 28px;
-      height: 28px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .team-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.2;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-    }
-
-    .score-box {
-      font-size: 17px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.35);
-      min-width: 58px;
-      text-align: center;
-      letter-spacing: 0.5px;
-    }
-
-    .match-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255,255,255,0.07);
-      gap: 8px;
-    }
-
-    .venue-text {
-      font-size: 11px;
-      color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .watch-btn {
-      flex-shrink: 0;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--accent);
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.12);
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .ufc-event-banner {
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.25), rgba(17, 24, 39, 0.85));
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-
-    .ufc-event-name {
-      font-size: 18px;
-      font-weight: 900;
-      margin: 0 0 6px;
-    }
-
-    .ufc-event-info {
-      font-size: 12.5px;
-      color: #e2e8f0;
-      line-height: 1.5;
-    }
-
-    .card-section-title {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #fca5a5;
-      margin: 14px 2px 8px;
-    }
-
-    .fight-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 9px;
-    }
-
-    .fight-card.main-event {
-      border-color: rgba(251, 191, 36, 0.55);
-      background: linear-gradient(145deg, rgba(251, 191, 36, 0.10), rgba(255,255,255,0.04));
-    }
-
-    .fight-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      margin-bottom: 10px;
-      color: var(--muted);
-    }
-
-    .fight-tag {
-      font-weight: 800;
-      color: #fbbf24;
-    }
-
-    .fighters-row {
-      display: grid;
-      grid-template-columns: 1fr 34px 1fr;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .fighter {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .fighter.right {
-      flex-direction: row-reverse;
-      text-align: right;
-    }
-
-    .fighter-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: rgba(255,255,255,0.1);
-      border: 1.5px solid rgba(255,255,255,0.2);
-      flex-shrink: 0;
-    }
-
-    .fighter.winner .fighter-avatar {
-      border-color: #22c55e;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.45);
-    }
-
-    .fighter-name {
-      font-size: 13px;
-      font-weight: 800;
-      line-height: 1.2;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .fighter.right .fighter-name { justify-content: flex-end; }
-
-    .fighter-flag {
-      width: 14px;
-      height: 10px;
-      border-radius: 2px;
-      object-fit: cover;
-    }
-
-    .fighter-rec {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .vs-badge {
-      text-align: center;
-      font-size: 11px;
-      font-weight: 900;
-      color: #ef4444;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.72);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 99;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 520px;
-      background: #111827;
-      border-top: 1px solid var(--card-border);
-      border-radius: 20px 20px 0 0;
-      padding: 18px 16px 28px;
-      animation: slideUp 0.2s ease;
-    }
-
-    .modal-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 0 0 6px;
-    }
-
-    .modal-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin: 0 0 14px;
-    }
-
-    .watch-link {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-decoration: none;
-      color: var(--text);
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--card-border);
-      padding: 12px 14px;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    .watch-tag {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-    }
-    .watch-tag.paid {
-      background: rgba(148, 163, 184, 0.2);
-      color: #cbd5e1;
-    }
-
-    .close-modal {
-      width: 100%;
-      margin-top: 8px;
-      padding: 12px;
-      border-radius: 12px;
-      border: none;
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .empty-box {
-      text-align: center;
-      padding: 34px 16px;
-      color: var(--muted);
-      background: var(--card);
-      border-radius: 16px;
-      border: 1px dashed var(--card-border);
-      font-size: 13.5px;
-    }
-
-    .skeleton {
-      height: 92px;
-      border-radius: 14px;
-      margin-bottom: 10px;
-      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.04) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.3s infinite;
-    }
-
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    :root{--bg1:#090d16;--bg2:#111827;--card:rgba(255,255,255,.06);--cb:rgba(255,255,255,.11);--txt:#f8fafc;--mut:#94a3b8;--acc:#38bdf8;--glow:rgba(56,189,248,.25);--live:#ef4444}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;padding:0 14px 36px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);background:radial-gradient(circle at top right,var(--glow),transparent 45%),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;min-height:100vh;transition:background .4s}
+    .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 2px 10px}
+    .tz{font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--cb);padding:5px 10px;border-radius:99px}
+    .rbtn{background:rgba(255,255,255,.08);border:1px solid var(--cb);color:var(--txt);font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;cursor:pointer}
+    .hero{position:relative;overflow:hidden;border-radius:18px;padding:16px;margin-bottom:14px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--cb)}
+    .hk{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin-bottom:4px}
+    .ht{font-size:18px;font-weight:800;margin:0 0 4px}.hs{font-size:12.5px;color:var(--mut);margin:0}
+    .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .tile{border-radius:16px;padding:14px 12px;background:var(--card);border:1.5px solid var(--cb);cursor:pointer;text-align:left;color:var(--txt);transition:.2s}
+    .tile:active{transform:scale(.97)}
+    .tile.af{border-color:#38bdf8;background:linear-gradient(145deg,rgba(56,189,248,.2),rgba(15,23,42,.7))}
+    .tile.au{border-color:#ef4444;background:linear-gradient(145deg,rgba(239,68,68,.22),rgba(24,6,10,.8))}
+    .tt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:22px}
+    .badge{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff}
+    .badge.live{background:var(--live);animation:pulse 1.5s infinite}
+    .tn{font-size:16px;font-weight:800}.tm{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .frow{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
+    .chip{flex:0 0 auto;padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:600;border:1px solid var(--cb);background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer}
+    .chip.active{background:var(--acc);color:#06101f;border-color:transparent;font-weight:700}
+    .lblock{margin-bottom:16px}
+    .lh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:12px;background:var(--card);border-left:4px solid var(--lc,var(--acc));margin-bottom:8px;font-size:14px;font-weight:800}
+    .mc,.fc{background:var(--card);border:1px solid var(--cb);border-radius:14px;padding:12px;margin-bottom:8px}
+    .fc.me{border-color:rgba(251,191,36,.55);background:linear-gradient(145deg,rgba(251,191,36,.1),rgba(255,255,255,.04))}
+    .mt,.fh{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mut);margin-bottom:10px}
+    .pill{font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--txt)}
+    .pill.live{background:rgba(239,68,68,.22);color:#fca5a5;border:1px solid rgba(239,68,68,.5)}
+    .tgrid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+    .team{display:flex;align-items:center;gap:8px;min-width:0}.team.away{flex-direction:row-reverse;text-align:right}
+    .team img{width:28px;height:28px;object-fit:contain;flex-shrink:0}
+    .tname{font-size:13.5px;font-weight:700;line-height:1.2}
+    .sbox{font-size:16px;font-weight:800;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.35);min-width:56px;text-align:center}
+    .mf{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);gap:8px}
+    .ven{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .wbtn{flex-shrink:0;font-size:11.5px;font-weight:700;color:var(--acc);background:rgba(255,255,255,.07);border:1px solid var(--cb);padding:5px 10px;border-radius:8px;cursor:pointer}
+    .ubanner{background:linear-gradient(135deg,rgba(220,38,38,.25),rgba(17,24,39,.85));border:1px solid rgba(239,68,68,.4);border-radius:16px;padding:15px;margin-bottom:12px}
+    .ubanner h2{font-size:18px;font-weight:900;margin:0 0 6px}.uinfo{font-size:12.5px;color:#e2e8f0;line-height:1.5}
+    .sec{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#fca5a5;margin:14px 2px 8px}
+    .frow2{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;gap:6px}
+    .fbox{display:flex;align-items:center;gap:8px;min-width:0}.fbox.r{flex-direction:row-reverse;text-align:right}
+    .fav{width:42px;height:42px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);flex-shrink:0}
+    .fbox.win .fav{border-color:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.45)}
+    .fn{font-size:13px;font-weight:800;display:flex;align-items:center;gap:4px}.fbox.r .fn{justify-content:flex-end}
+    .flag{width:14px;height:10px;border-radius:2px;object-fit:cover}.frec{font-size:11px;color:var(--mut);margin-top:2px}
+    .vs{text-align:center;font-size:11px;font-weight:900;color:#ef4444}
+    .mb{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:99}.mb.open{display:flex}
+    .ms{width:100%;max-width:520px;background:#111827;border-top:1px solid var(--cb);border-radius:20px 20px 0 0;padding:18px 16px 28px}
+    .wl{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--txt);background:var(--card);border:1px solid var(--cb);padding:12px 14px;border-radius:12px;margin-bottom:8px;font-size:13.5px;font-weight:700}
+    .wt{font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(34,197,94,.2);color:#86efac}.wt.paid{background:rgba(148,163,184,.2);color:#cbd5e1}
+    .cbtn{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:none;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:14px}
+    .empty{text-align:center;padding:32px 16px;color:var(--mut);background:var(--card);border-radius:16px;border:1px dashed var(--cb);font-size:13.5px}
+    .skel{height:90px;border-radius:14px;margin-bottom:10px;background:rgba(255,255,255,.06);animation:pulse 1.2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
   </style>
 </head>
 <body>
-
   <div class="topbar">
-    <div class="tz-badge">🕒 Бишкек (UTC+6) • <span id="clock">--:--</span></div>
-    <button class="refresh-btn" onclick="loadAllData(true)">🔄 Обновить</button>
+    <div class="tz">🕒 Бишкек (UTC+6) • <span id="clock">--:--</span></div>
+    <button class="rbtn" onclick="loadAllData(true)">🔄 Обновить</button>
   </div>
-
-  <div class="hero-theme" id="heroTheme">
-    <div class="hero-kicker" id="heroKicker">СПОРТИВНЫЙ ПУЛЬС</div>
-    <h1 class="hero-title" id="heroTitle">Загружаем главные события...</h1>
-    <p class="hero-sub" id="heroSub">Футбол по турнирам и полный кард UFC</p>
+  <div class="hero">
+    <div class="hk" id="hk">СПОРТИВНЫЙ ПУЛЬС</div>
+    <h1 class="ht" id="ht">Загружаем события...</h1>
+    <p class="hs" id="hs">Футбол по турнирам и кард UFC</p>
   </div>
-
-  <div class="sport-tiles">
-    <button class="sport-tile active-football" id="tileFootball" onclick="switchTab('football')">
-      <div class="tile-top">
-        <span class="tile-icon">⚽</span>
-        <span class="tile-badge" id="footballBadge">...</span>
-      </div>
-      <div class="tile-name">Футбол</div>
-      <div class="tile-meta" id="footballMeta">ЛЧ, АПЛ, Ла Лига...</div>
+  <div class="tiles">
+    <button class="tile af" id="tf" onclick="switchTab('football')">
+      <div class="tt"><span>⚽</span><span class="badge" id="fbBadge">...</span></div>
+      <div class="tn">Футбол</div>
+      <div class="tm" id="fbMeta">ЛЧ, АПЛ, Ла Лига...</div>
     </button>
-
-    <button class="sport-tile" id="tileUfc" onclick="switchTab('ufc')">
-      <div class="tile-top">
-        <span class="tile-icon">🥊</span>
-        <span class="tile-badge" id="ufcBadge">...</span>
-      </div>
-      <div class="tile-name">UFC</div>
-      <div class="tile-meta" id="ufcMeta">Ближайший кард</div>
+    <button class="tile" id="tu" onclick="switchTab('ufc')">
+      <div class="tt"><span>🥊</span><span class="badge" id="ufcBadge">...</span></div>
+      <div class="tn">UFC</div>
+      <div class="tm" id="ufcMeta">Ближайший кард</div>
     </button>
   </div>
-
-  <div class="filter-row" id="dateFilters">
-    <button class="chip active" onclick="setDateFilter('today', this)">Сегодня</button>
-    <button class="chip" onclick="setDateFilter('tomorrow', this)">Завтра</button>
-    <button class="chip" onclick="setDateFilter('week', this)">Ближайшие 7 дней</button>
-    <button class="chip" onclick="setDateFilter('month', this)">Весь месяц</button>
-    <button class="chip" onclick="setDateFilter('live', this)">🔴 Live</button>
+  <div class="frow" id="df">
+    <button class="chip active" onclick="setDF('today',this)">Сегодня</button>
+    <button class="chip" onclick="setDF('tomorrow',this)">Завтра</button>
+    <button class="chip" onclick="setDF('week',this)">7 дней</button>
+    <button class="chip" onclick="setDF('month',this)">Весь месяц</button>
+    <button class="chip" onclick="setDF('live',this)">🔴 Live</button>
   </div>
+  <div class="frow" id="lf" style="display:none"></div>
+  <div id="content"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 
-  <div class="filter-row" id="leagueFilters" style="display:none;"></div>
-
-  <div id="contentArea">
-    <div class="skeleton"></div>
-    <div class="skeleton"></div>
-    <div class="skeleton"></div>
-  </div>
-
-  <div class="modal-backdrop" id="watchModal" onclick="closeWatchModal(event)">
-    <div class="modal-sheet" onclick="event.stopPropagation()">
-      <h3 class="modal-title" id="modalMatchTitle">Где смотреть трансляцию</h3>
-      <p class="modal-sub" id="modalMatchInfo">Доступные каналы и поиск эфира</p>
-      <div id="modalLinks"></div>
-      <button class="close-modal" onclick="closeWatchModal()">Закрыть</button>
+  <div class="mb" id="wModal" onclick="closeWM(event)">
+    <div class="ms" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px;font-size:16px" id="mTitle">Где смотреть</h3>
+      <p style="margin:0 0 14px;font-size:12.5px;color:var(--mut)" id="mSub"></p>
+      <div id="mLinks"></div>
+      <button class="cbtn" onclick="closeWM()">Закрыть</button>
     </div>
   </div>
 
 <script>
   const TZ = 'Asia/Bishkek';
   const tg = window.Telegram?.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-  }
+  if (tg) { tg.ready(); tg.expand(); }
 
-  // ==========================================
-  // НАСТРОЙКА ИСТОЧНИКОВ ПРОСМОТРА
-  // ==========================================
-  const WATCH_SOURCES = {
+  const WATCH = {
     football: [
-      { name: "📺 УТРК Спорт (Кыргызстан)", url: "https://utrk.kg/ru/utrk-sport", tag: "Бесплатно (ТВ/КР)", free: true },
-      { name: "📺 Qazsport (эфиры ЛЧ / ЧМ / Еврокубков)", url: "https://qazsporttv.kz/ru/live", tag: "Бесплатно (эфир)", free: true },
-      { name: "📺 Матч ТВ (избранные матчи)", url: "https://matchtv.ru/on-air", tag: "Бесплатно (ТВ)", free: true },
-      { name: "🎬 Setanta Sports (АПЛ / Ла Лига / ЛЧ)", url: "https://www.setantasports.com/", tag: "Подписка", free: false }
+      { n: "📺 УТРК Спорт (Кыргызстан)", u: "https://utrk.kg/ru/utrk-sport", t: "Бесплатно", f: 1 },
+      { n: "📺 Qazsport (эфир)", u: "https://qazsporttv.kz/ru/live", t: "Бесплатно", f: 1 },
+      { n: "📺 Матч ТВ", u: "https://matchtv.ru/on-air", t: "Бесплатно", f: 1 },
+      { n: "🎬 Setanta Sports", u: "https://www.setantasports.com/", t: "Подписка", f: 0 }
     ],
     ufc: [
-      { name: "🥊 Матч ТВ (прямой эфир UFC)", url: "https://matchtv.ru/on-air", tag: "Бесплатно (ТВ)", free: true },
-      { name: "📺 УТРК Спорт (Кыргызстан)", url: "https://utrk.kg/ru/utrk-sport", tag: "ТВ КР", free: true },
-      { name: "🎬 Setanta Sports / UFC Fight Pass", url: "https://www.setantasports.com/", tag: "Подписка", free: false }
+      { n: "🥊 Матч ТВ (прямой эфир)", u: "https://matchtv.ru/on-air", t: "Бесплатно", f: 1 },
+      { n: "📺 УТРК Спорт (КР)", u: "https://utrk.kg/ru/utrk-sport", t: "ТВ КР", f: 1 },
+      { n: "🎬 Setanta / Fight Pass", u: "https://www.setantasports.com/", t: "Подписка", f: 0 }
     ]
   };
 
   const LEAGUES = [
-    { slug: 'uefa.champions', name: 'Лига чемпионов УЕФА', icon: '🏆', color: '#38bdf8', bg1: '#06122e', bg2: '#0b2254', glow: 'rgba(56, 189, 248, 0.35)' },
-    { slug: 'fifa.world',     name: 'Чемпионат мира FIFA', icon: '🌍', color: '#fbbf24', bg1: '#141e12', bg2: '#1f2e18', glow: 'rgba(251, 191, 36, 0.32)' },
-    { slug: 'uefa.europa',    name: 'Лига Европы УЕФА',    icon: '🟠', color: '#fb923c', bg1: '#1c1008', bg2: '#2e180a', glow: 'rgba(251, 146, 60, 0.3)' },
-    { slug: 'eng.1',          name: 'АПЛ (Англия)',        icon: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', color: '#a855f7', bg1: '#17092b', bg2: '#2a104a', glow: 'rgba(168, 85, 247, 0.32)' },
-    { slug: 'esp.1',          name: 'Ла Лига (Испания)',   icon: '🇪🇸', color: '#f43f5e', bg1: '#240910', bg2: '#3d0e1a', glow: 'rgba(244, 63, 94, 0.32)' },
-    { slug: 'ita.1',          name: 'Серия А (Италия)',    icon: '🇮🇹', color: '#22c55e', bg1: '#071c12', bg2: '#0c2e1d', glow: 'rgba(34, 197, 94, 0.28)' },
-    { slug: 'ger.1',          name: 'Бундеслига',          icon: '🇩🇪', color: '#ef4444', bg1: '#1c0909', bg2: '#2e1010', glow: 'rgba(239, 68, 68, 0.28)' },
-    { slug: 'fra.1',          name: 'Лига 1 (Франция)',    icon: '🇫🇷', color: '#60a5fa', bg1: '#0a1426', bg2: '#132544', glow: 'rgba(96, 165, 250, 0.28)' }
+    { s:'uefa.champions', n:'Лига чемпионов УЕФА', i:'🏆', c:'#38bdf8', b1:'#06122e', b2:'#0b2254', g:'rgba(56,189,248,.35)' },
+    { s:'fifa.world',     n:'Чемпионат мира FIFA', i:'🌍', c:'#fbbf24', b1:'#141e12', b2:'#1f2e18', g:'rgba(251,191,36,.32)' },
+    { s:'uefa.europa',    n:'Лига Европы УЕФА',    i:'🟠', c:'#fb923c', b1:'#1c1008', b2:'#2e180a', g:'rgba(251,146,60,.3)' },
+    { s:'eng.1',          n:'АПЛ (Англия)',        i:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', c:'#a855f7', b1:'#17092b', b2:'#2a104a', g:'rgba(168,85,247,.32)' },
+    { s:'esp.1',          n:'Ла Лига (Испания)',   i:'🇪🇸', c:'#f43f5e', b1:'#240910', b2:'#3d0e1a', g:'rgba(244,63,94,.32)' },
+    { s:'ita.1',          n:'Серия А (Италия)',    i:'🇮🇹', c:'#22c55e', b1:'#071c12', b2:'#0c2e1d', g:'rgba(34,197,94,.28)' },
+    { s:'ger.1',          n:'Бундеслига',          i:'🇩🇪', c:'#ef4444', b1:'#1c0909', b2:'#2e1010', g:'rgba(239,68,68,.28)' },
+    { s:'fra.1',          n:'Лига 1 (Франция)',    i:'🇫🇷', c:'#60a5fa', b1:'#0a1426', b2:'#132544', g:'rgba(96,165,250,.28)' }
   ];
 
-  const UFC_THEME = {
-    color: '#ef4444', bg1: '#170509', bg2: '#290910', glow: 'rgba(239, 68, 68, 0.35)'
-  };
+  let st = { tab:'football', df:'today', lf:'all', fb:{}, ufc:[], load:true };
+  let MODALS = [];
+  const regM = (sp, t, s, bc) => { const id = MODALS.length; MODALS.push({sp,t,s,bc}); return id; };
 
-  let state = {
-    tab: 'football',
-    dateFilter: 'today',
-    leagueFilter: 'all',
-    footballData: {},
-    ufcEvents: [],
-    loading: true
-  };
+  const p = new URLSearchParams(location.search);
+  if ((p.get('tab') || tg?.initDataUnsafe?.start_param) === 'ufc') st.tab = 'ufc';
 
-  const params = new URLSearchParams(window.location.search);
-  const startParam = params.get('tab') || tg?.initDataUnsafe?.start_param;
-  if (startParam === 'ufc') state.tab = 'ufc';
-
-  function updateClock() {
-    const now = new Date();
-    document.getElementById('clock').textContent = new Intl.DateTimeFormat('ru-RU', {
-      timeZone: TZ, hour: '2-digit', minute: '2-digit'
-    }).format(now);
+  function updClock() {
+    document.getElementById('clock').textContent = new Intl.DateTimeFormat('ru-RU',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date());
   }
-  updateClock();
-  setInterval(updateClock, 15000);
+  updClock(); setInterval(updClock, 15000);
 
-  function getBishkekDayKey(dateInput) {
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'
-    }).formatToParts(new Date(dateInput));
-    const map = {};
-    parts.forEach(p => { map[p.type] = p.value; });
-    return `${map.year}-${map.month}-${map.day}`;
+  function dayKey(d) {
+    const pts = new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(d));
+    const m = {}; pts.forEach(x => m[x.type]=x.value);
+    return `${m.year}-${m.month}-${m.day}`;
   }
+  const offKey = (n) => dayKey(Date.now() + n*86400000);
+  const fTime = (d) => new Intl.DateTimeFormat('ru-RU',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+  const fDT = (d) => new Intl.DateTimeFormat('ru-RU',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
 
-  function getOffsetDayKey(daysOffset) {
-    const d = new Date(Date.now() + daysOffset * 86400000);
-    return getBishkekDayKey(d);
-  }
-
-  function formatBishkekTime(isoDate) {
-    return new Intl.DateTimeFormat('ru-RU', {
-      timeZone: TZ, hour: '2-digit', minute: '2-digit'
-    }).format(new Date(isoDate));
-  }
-
-  function formatBishkekDateTime(isoDate) {
-    return new Intl.DateTimeFormat('ru-RU', {
-      timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
-    }).format(new Date(isoDate));
-  }
-
-  function getCountdown(isoDate) {
-    const diff = new Date(isoDate).getTime() - Date.now();
+  function cd(d) {
+    const diff = new Date(d) - Date.now();
     if (diff <= 0) return '';
-    const mins = Math.floor(diff / 60000);
-    const hrs = Math.floor(mins / 60);
-    const days = Math.floor(hrs / 24);
-    if (days > 0) return `через ${days} д ${hrs % 24} ч`;
-    if (hrs > 0) return `через ${hrs} ч ${mins % 60} мин`;
-    return `через ${mins} мин`;
+    const m = Math.floor(diff/60000), h = Math.floor(m/60), dy = Math.floor(h/24);
+    if (dy > 0) return `через ${dy} д ${h%24} ч`;
+    if (h > 0) return `через ${h} ч ${m%60} мин`;
+    return `через ${m} мин`;
   }
 
-  function getNeededMonths() {
-    const fmtMonth = (d) => {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: TZ, year: 'numeri
+  function getMonths() {
+    const fm = (d) => {
+      const pts = new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit'}).formatToParts(d);
+      const m = {}; pts.forEach(x => m[x.type]=x.value);
+      return `${m.year}${m.month}`;
+    };
+    const m1 = fm(new Date(Date.now()-86400000)), m2 = fm(new Date(Date.now()+8*86400000));
+    return m1===m2 ? [m1] : [m1, m2];
+  }
+
+  async function fj(u) { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r.json(); }
+
+  async function loadAllData(force=false) {
+    st.load = true;
+    document.getElementById('content').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    const months = getMonths();
+
+    const fbP = LEAGUES.map(async (lg) => {
+      try {
+        const ck = `fb3_${lg.s}`;
+        if (!force) {
+          const c = sessionStorage.getItem(ck);
+          if (c) { const pr = JSON.parse(c); if (Date.now()-pr.ts < 120000) return { s:lg.s, ev:pr.ev }; }
+        }
+        const res = await Promise.all(months.map(m => fj(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.s}/scoreboard?dates=${m}&limit=200`).catch(()=>({events:[]}))));
+        const seen = new Set(), ev = [];
+        res.forEach(d => (d.events||[]).forEach(e => { if(!seen.has(e.id)){ seen.add(e.id); ev.push(e); } }));
+        sessionStorage.setItem(ck, JSON.stringify({ts:Date.now(), ev}));
+        return { s:lg.s, ev };
+      } catch { return { s:lg.s, ev:[] }; }
+    });
+
+    const ufcP = (async () => {
+      try {
+        const ck = 'ufc3';
+        if (!force) {
+          const c = sessionStorage.getItem(ck);
+          if (c) { const pr = JSON.parse(c); if (Date.now()-pr.ts < 120000) return pr.ev; }
+        }
+        const d = await fj('https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard');
+        let ev = d.events || [];
+        if (!ev.some(e => e.status?.type?.state !== 'post') && d.leagues?.[0]?.calendar) {
+          const td = new Date().toISOString().slice(0,10);
+          const nx = d.leagues[0].calendar.find(c => (typeof c==='string'?c:c.startDate||'').slice(0,10) >= td);
+          if (nx) {
+            const rd = (typeof nx==='string'?nx:nx.startDate).slice(0,10).replace(/-/g,'');
+            const nd = await fj(`https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=${rd}`);
+            if (nd.events?.length) ev = nd.events;
+          }
+        }
+        sessionStorage.setItem(ck, JSON.stringify({ts:Date.now(), ev}));
+        return ev;
+      } catch { return []; }
+    })();
+
+    const [fbR, ufcR] = await Promise.all([Promise.all(fbP), ufcP]);
+    st.fb = {}; fbR.forEach(r => st.fb[r.s] = r.ev);
+    st.ufc = ufcR; st.load = false;
+
+    const tk = offKey(0);
+    if (cntDay(tk) === 0 && st.df === 'today') {
+      st.df = 'week';
+      const ord = ['today','tomorrow','week','month','live'];
+      document.querySelectorAll('#df .chip').forEach((b,i) => b.classList.toggle('active', ord[i]===st.df));
+    }
+    updBadges(); applyTheme(); render();
+  }
+
+  function cntDay(dk) {
+    return LEAGUES.reduce((a,lg) => a + (st.fb[lg.s]||[]).filter(e => dayKey(e.date)===dk).length, 0);
+  }
+
+  function updBadges() {
+    const tk = offKey(0), wk = offKey(7);
+    let tc=0, lc=0, wc=0;
+    LEAGUES.forEach(lg => (st.fb[lg.s]||[]).forEach(e => {
+      const dk = dayKey(e.date);
+      if (dk===tk) tc++;
+      if (dk>=tk && dk<=wk) wc++;
+      if (e.status?.type?.state==='in') lc++;
+    }));
+    const fb = document.getElementById('fbBadge');
+    fb.textContent = lc>0 ? `🔴 ${lc} LIVE` : (tc>0 ? `${tc} сегодня` : `${wc} на нед.`);
+    fb.classList.toggle('live', lc>0);
+    document.getElementById('fbMeta').textContent = tc>0 ? 'Матчи сегодня' : 'Ближайшие туры';
+
+    const ub = document.getElementById('ufcBadge'), um = document.getElementById('ufcMeta'), ev = st.ufc[0];
+    if (ev) {
+      const isL = ev.status?.type?.state==='in';
+      ub.textContent = isL ? '🔴 LIVE' : `${ev.competitions?.length||0} боёв`;
+      ub.classList.toggle('live', isL);
+      um.textContent = ev.shortName || ev.name || 'UFC';
+    } else { ub.textContent='—'; um.textContent='Нет данных'; }
+  }
+
+  function applyTheme() {
+    const r = document.documentElement, tk = offKey(0), wk = offKey(7);
+    const hk = document.getElementById('hk'), ht = document.getElementById('ht'), hs = document.getElementById('hs');
+    if (st.tab==='ufc' && st.ufc[0]) {
+      const ev = st.ufc[0];
+      r.style.setProperty('--acc','#ef4444'); r.style.setProperty('--bg1','#170509'); r.style.setProperty('--bg2','#290910'); r.style.setProperty('--glow','rgba(239,68,68,.35)');
+      hk.textContent = ev.status?.type?.state==='in' ? '🔴 СЕЙЧАС В ОКТАГОНЕ' : '🥊 ТЕМА UFC';
+      ht.textContent = ev.name || 'Турнир UFC';
+      hs.textContent = `Бишкек: ${fDT(ev.date)} ${cd(ev.date)?'• '+cd(ev.date):''}`;
+      return;
+    }
+    let ch = LEAGUES.find(lg => (st.fb[lg.s]||[]).some(e => dayKey(e.date)===tk))
+          || LEAGUES.find(lg => (st.fb[lg.s]||[]).some(e => { const dk=dayKey(e.date); return dk>=tk && dk<=wk; }))
+          || LEAGUES[0];
+    r.style.setProperty('--acc',ch.c); r.style.setProperty('--bg1',ch.b1); r.style.setProperty('--bg2',ch.b2); r.style.setProperty('--glow',ch.g);
+    const tc = cntDay(tk);
+    hk.textContent = tc>0 ? `${ch.i} ТЕМА ДНЯ` : `${ch.i} БЛИЖАЙШИЕ ИГРЫ`;
+    ht.textContent = tc>0 ? `${ch.n} и матчи сегодня` : `Ближайший тур: ${ch.n}`;
+    hs.textContent = tc>0 ? `Матчей сегодня: ${tc} • Бишкек` : 'Расписание на неделю по Бишкеку';
+  }
+
+  function switchTab(t) {
+    st.tab = t;
+    document.getElementById('tf').className = 'tile' + (t==='football'?' af':'');
+    document.getElementById('tu').className = 'tile' + (t==='ufc'?' au':'');
+    document.getElementById('df').style.display = t==='football'?'flex':'none';
+    applyTheme(); render();
+  }
+
+  function setDF(f, b) {
+    st.df = f;
+    document.querySelectorAll('#df .chip').forEach(c => c.classList.remove('active'));
+    b.classList.add('active'); render();
+  }
+  function setLF(s) { st.lf = s; render(); }
+
+  function render() {
+    if (st.load) return;
+    if (st.tab==='football') renderFB();
+    else { document.getElementById('lf').style.display='none'; renderUFC(); }
+  }
+
+  function renderFB() {
+    MODALS = [];
+    const tk = offKey(0), tm = offKey(1), wk = offKey(7);
+    const gr = [];
+    LEAGUES.forEach(lg => {
+      const ev = (st.fb[lg.s]||[]).filter(e => {
+        const dk = dayKey(e.date);
+        if (st.df==='today') return dk===tk;
+        if (st.df==='tomorrow') return dk===tm;
+        if (st.df==='week') return dk>=tk && dk<=wk;
+        if (st.df==='live') return e.status?.type?.state==='in';
+        return dk>=tk;
+      }).sort((a,b) => new Date(a.date)-new Date(b.date));
+      if (ev.length) gr.push({lg, ev});
+    });
+
+    const lf = document.getElementById('lf');
+    if (gr.length > 1) {
+      lf.style.display = 'flex';
+      lf.innerHTML = `<button class="chip ${st.lf==='all'?'active':''}" onclick="setLF('all')">Все турниры</button>` +
+        gr.map(g => `<button class="chip ${st.lf===g.lg.s?'active':''}" onclick="setLF('${g.lg.s}')">${g.lg.i} ${g.lg.n.split(' ')[0]}</button>`).join('');
+    } else { lf.style.display='none'; st.lf='all'; }
+
+    const fGr = st.lf==='all' ? gr : gr.filter(g => g.lg.s===st.lf);
+    if (!fGr.length) {
+      document.getElementById('content').innerHTML = '<div class="empty">⚽ По этому фильтру матчей нет.<br><br>Нажми <b>«7 дней»</b> или <b>«Весь месяц»</b>.</div>';
+      return;
+    }
+
+    let html = '';
+    fGr.forEach(g => {
+      html += `<div class="lblock"><div class="lh" style="--lc:${g.lg.c}"><span>${g.lg.i} ${g.lg.n}</span><span style="font-size:11px;color:var(--mut)">${g.ev.length} игр</span></div>`;
+      g.ev.forEach(e => {
+        const cmp = e.competitions?.[0] || {}, cs = cmp.competitors || [];
+        const h = cs.find(x=>x.homeAway==='home')||cs[0]||{}, a = cs.find(x=>x.homeAway==='away')||cs[1]||{};
+        const s = e.status?.type?.state||'pre', isL = s==='in', isP = s==='post';
+        const bt = fTime(e.date), bd = fDT(e.date), cdt = !isL&&!isP ? cd(e.date) : '';
+        const pill = isL ? `<span class="pill live">🔴 LIVE ${e.status?.displayClock||''}</span>`
+          : (isP ? `<span class="pill">Завершён • ${bt}</span>` : `<span class="pill">${st.df==='week'||st.df==='month'?bd:bt}</span>`);
+        const sc = (isL||isP) ? `${h.score??0} : ${a.score??0}` : bt;
+        const hn = h.team?.shortDisplayName||h.team?.displayName||'Хозяева';
+        const an = a.team?.shortDisplayName||a.team?.displayName||'Гости';
+        const bc = (cmp.broadcasts||[]).flatMap(b=>b.names||[]).join(', ');
+        const mid = regM('football', `${hn} — ${an}`, `${g.lg.n} • ${bd} (Бишкек)`, bc);
+
+        html += `<div class="mc">
+          <div class="mt"><span>${cdt?'⏳ '+cdt:bd}</span>${pill}</div>
+          <div class="tgrid">
+            <div class="team">${h.team?.logo?`<img src="${h.team.logo}" onerror="this.style.display='none'">`:''}<div class="tname">${hn}</div></div>
+            <div class="sbox">${sc}</div>
+            <div class="team away">${a.team?.logo?`<img src="${a.team.logo}" onerror="this.style.display='none'">`:''}<div class="tname">${an}</div></div>
+          </div>
+          <div class="mf"><div class="ven">📍 ${cmp.venue?.fullName||g.lg.n}</div><button class="wbtn" onclick="openWM(${mid})">📺 Где смотреть</button></div>
+        </div>`;
+      });
+      html += '</div>';
+    });
+    document.getElementById('content').innerHTML = html;
+  }
+
+  function renderUFC() {
+    MODALS = [];
+    if (!st.ufc.length) {
+      document.getElementById('content').innerHTML = '<div class="empty">🥊 Данные о карде UFC временно недоступны.</div>';
+      return;
+    }
+    const fbImg = 'https://a.espncdn.com/combiner/i?img=/i/headshots/nophoto.png&w=100&h=100';
+    let html = '';
+    st.ufc.forEach(ev => {
+      const comps = [...(ev.competitions||[])];
+      if (comps.length > 1 && new Date(comps[0].date||ev.date) < new Date(comps[comps.length-1].date||ev.date)) comps.reverse();
+      const fc = comps[0]||{};
+      const ven = [fc.venue?.fullName, fc.venue?.address?.city, fc.venue?.address?.country].filter(Boolean).join(' • ') || 'Арена уточняется';
+      const bd = fDT(ev.date), cdt = ev.status?.type?.state==='pre' ? cd(ev.date) : '';
+      const bc = (fc.broadcasts||[]).flatMap(b=>b.names||[]).join(', ');
+      const mid = regM('ufc', ev.name||'UFC', `Бишкек: ${bd}`, bc);
+
+      html += `<div class="ubanner"><h2>🥊 ${ev.name||'UFC'}</h2><div class="uinfo">🕒 <b>Бишкек:</b> ${bd} ${cdt?'('+cdt+')':''}<br>📍 ${ven}<br>📋 Боёв: <b>${comps.length}</b></div><div style="margin-top:10px"><button class="wbtn" onclick="openWM(${mid})">📺 Где смотреть UFC</button></div></div>`;
+
+      comps.forEach((f, idx) => {
+        if (idx===0) html += '<div class="sec">🔥 Главный кард</div>';
+        if (idx===5) html += '<div class="sec">⚡ Прелимы</div>';
+        const f1 = f.competitors?.[0]||{}, f2 = f.competitors?.[1]||{}, a1 = f1.athlete||{}, a2 = f2.athlete||{};
+        const fs = f.status?.type?.state||'pre', isL = fs==='in', isP = fs==='post';
+        const fst = isL ? `🔴 LIVE • Р${f.status?.period||1}` : (isP ? (f.status?.type?.shortDetail||'Завершён') : fTime(f.date||ev.date)+' (Бишкек)');
+        const tag = idx===0 ? '👑 ГЛАВНЫЙ БОЙ' : (idx===1 ? '⭐ СО-ГЛАВНЫЙ' : `Бой #${comps.length-idx}`);
+        const wt = f.type?.abbreviation || f.type?.text || 'MMA';
+        const rd = f.format?.regulation?.periods ? `• ${f.format.regulation.periods} р.` : '';
+
+        html += `<div class="fc ${idx===0?'me':''}">
+          <div class="fh"><span style="font-weight:800;color:#fbbf24">${tag} • ${wt} ${rd}</span><span class="${isL?'pill live':''}">${fst}</span></div>
+          <div class="frow2">
+            <div class="fbox ${f1.winner?'win':''}">
+              <img class="fav" src="${a1.headshot?.href||fbImg}" onerror="this.src='${fbImg}'">
+              <div style="min-width:0"><div class="fn">${a1.flag?.href?`<img class="flag" src="${a1.flag.href}">`:''}<span>${a1.displayName||'Боец 1'}</span></div><div class="frec">${f1.records?.[0]?.summary||'—'} ${f1.winner?'🏆':''}</div></div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="fbox r ${f2.winner?'win':''}">
+              <img class="fav" src="${a2.headshot?.href||fbImg}" onerror="this.src='${fbImg}'">
+              <div style="min-width:0"><div class="fn"><span>${a2.displayName||'Боец 2'}</span>${a2.flag?.href?`<img class="flag" src="${a2.flag.href}">`:''}</div><div class="frec">${f2.winner?'🏆 ':''}${f2.records?.[0]?.summary||'—'}</div></div>
+            </div>
+          </div>
+        </div>`;
+      });
+    });
+    document.getElementById('content').innerHTML = html;
+  }
+
+  function openWM(id) {
+    const it = MODALS[id]; if (!it) return;
+    document.getElementById('mTitle').textContent = it.t;
+    document.getElementById('mSub').textContent = it.s + (it.bc ? ` • ТВ: ${it.bc}` : '');
+    const q = encodeURIComponent(`${it.t} смотреть онлайн прямой эфир`);
+    document.getElementById('mLinks').innerHTML = (WATCH[it.sp]||[]).map(x =>
+      `<a class="wl" href="${x.u}" target="_blank"><span>${x.n}</span><span class="wt ${x.f?'':'paid'}">${x.t}</span></a>`
+    ).join('') + `<a class="wl" href="https://www.google.com/search?q=${q}" target="_blank"><span>🔍 Найти эфир в Google</span><span class="wt">Поиск</span></a>`;
+    document.getElementById('wModal').classList.add('open');
+  }
+  function closeWM(e) { if (!e || e.target.id==='wModal') document.getElementById('wModal').classList.remove('open'); }
+
+  switchTab(st.tab);
+  loadAllData(false);
+</script>
+</body>
+</html>
